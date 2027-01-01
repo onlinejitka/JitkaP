@@ -17,14 +17,15 @@
   <meta property="og:site_name" content="jitkap.cz" />
   <meta property="og:title" content="Jitka Pekárková — Střih a postprodukce podcastů a videí" />
   <meta property="og:description" content="Stříhám od roku 2010. Z hrubého záznamu vytvořím srozumitelný, vyvážený celek bez hluchých míst a technických kazů." />
+  <meta property="og:image" content="https://jitkap.cz/img/jitka-studio.png" />
 
-  <!-- Inline SVG Favicon (minimalistický playhead / střižna) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231C1B19'/%3E%3Cpath d='M20 42V22M28 46V18M36 38V26M44 44V20' stroke='%23FAF8F5' stroke-width='3.5' stroke-linecap='round'/%3E%3Cline x1='32' y1='10' x2='32' y2='54' stroke='%239A4A2E' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <!-- Favicon ukazující na logo JP -->
+  <link rel="icon" type="image/jpeg" href="img/logo-jp.jpg" />
 
-  <!-- Google Fonts: Newsreader (serif nadpisy), Inter (tělo textu), JetBrains Mono (timecode a štítky) -->
+  <!-- Google Fonts: Newsreader (serif nadpisy) a Plus Jakarta Sans (čistý text) s podporou české diakritiky -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS přes CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -34,43 +35,55 @@
         extend: {
           colors: {
             paper: '#FAF8F5',
-            card: '#FFFFFF',
-            borderWarm: '#E7E2D8',
-            ink: '#1C1B19',
-            muted: '#57534E',
-            terracotta: '#9A4A2E',
-            terracottaDark: '#7F3B23',
-            archive: '#181C22',
-            archiveCard: '#20262F',
-            archiveBorder: '#2E3642',
-            gold: '#D4A853',
+            sand: '#F3EFE9',
+            borderWarm: '#E5DFD5',
+            ink: '#1A1917',
+            muted: '#524F4A',
+            terracotta: '#9E4735',
+            terracottaDark: '#823829',
+            archive: '#181715',
+            archiveCard: '#22201D',
+            archiveBorder: '#33302B',
+            parchment: '#F4EFE6',
+            gold: '#C9A86A',
           },
           fontFamily: {
             serif: ['Newsreader', 'Georgia', 'serif'],
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
           },
         },
       },
     };
   </script>
 
-  <!-- Jemné doplňkové styly pro animace, akordeon a časovou osu -->
+  <!-- Doplňkové styly: logo, akordeon, aktivní navigace, jemné reveal animace -->
   <style>
     body {
       background-color: #FAF8F5;
-      color: #1C1B19;
-      font-family: 'Inter', system-ui, sans-serif;
+      color: #1A1917;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Jemná animace playheadu na dekorativní časové ose v hero sekci */
-    @keyframes playheadSlide {
-      0%, 100% { left: 26%; }
-      50% { left: 68%; }
+    /* Čisté zobrazení loga JP na teplém papírovém podkladu */
+    .logo-img {
+      height: 44px;
+      width: 44px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
     }
-    .playhead-line {
-      animation: playheadSlide 14s ease-in-out infinite;
+
+    .logo-img-sm {
+      height: 36px;
+      width: 36px;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    /* Aktivní položka navigace při scrollování */
+    .nav-link.active {
+      color: #9E4735;
+      font-weight: 600;
     }
 
     /* Plynulé rozbalování FAQ akordeonu */
@@ -92,9 +105,30 @@
       transform: rotate(45deg);
     }
 
+    /* Jemné zobrazení sekcí při scrollu (respektuje prefers-reduced-motion) */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+      html {
+        scroll-behavior: auto;
+      }
+    }
+
     /* Fokusové rámečky pro přístupnost */
     :focus-visible {
-      outline: 2px solid #9A4A2E;
+      outline: 2px solid #9E4735;
       outline-offset: 2px;
     }
   </style>
@@ -102,27 +136,52 @@
 <body class="bg-paper text-ink selection:bg-terracotta/15 selection:text-ink">
 
   <!-- =========================================================
-       1. STICKY NAVIGACE
+       STICKY HLAVIČKA (Logo JP + jméno + navigace)
   ========================================================== -->
-  <header class="sticky top-0 z-50 bg-paper/90 backdrop-blur-md border-b border-borderWarm">
+  <header id="site-header" class="sticky top-0 z-50 bg-paper/90 backdrop-blur-md border-b border-borderWarm transition-shadow">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-18 py-4">
-        <!-- Logo -->
-        <a href="#uvod" class="flex items-baseline gap-2.5 group" aria-label="jitkap.cz — zpět na úvod">
-          <span class="font-serif text-xl sm:text-2xl font-medium tracking-tight text-ink group-hover:text-terracotta transition-colors">
-            jitkap.cz
-          </span>
-          <span class="hidden sm:inline-block font-mono text-[11px] text-muted tracking-wider">
-            00:15:00+
-          </span>
+      <div class="flex items-center justify-between py-3.5">
+        <!-- Logo JP + text značky -->
+        <a href="#uvod" class="flex items-center gap-3 group" aria-label="Jitka Pekárková — zpět na úvod">
+          <div class="relative flex-shrink-0 w-[44px] h-[44px] flex items-center justify-center">
+            <img
+              src="img/logo-jp.jpg"
+              alt="Logo JP — Jitka Pekárková"
+              class="logo-img"
+              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+            />
+            <!-- Přesná SVG replika loga JP pro okamžitý náhled před nahráním souboru img/logo-jp.jpg -->
+            <svg class="hidden w-[44px] h-[44px]" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <!-- Jemná silueta ozubeného kola v levém horním rohu -->
+              <circle cx="15" cy="15" r="9.5" stroke="#1A1917" stroke-width="1.6" stroke-dasharray="3.2 2.4" />
+              <circle cx="15" cy="15" r="4.5" stroke="#1A1917" stroke-width="1.3" />
+              <!-- Čtvercový rámeček -->
+              <rect x="12" y="12" width="76" height="74" fill="#FAF8F5" stroke="#1A1917" stroke-width="1.8" />
+              <!-- Klasická patková písmena J a P -->
+              <text x="21" y="70" font-family="Newsreader, Georgia, serif" font-size="60" font-weight="500" fill="#1A1917">J</text>
+              <text x="45" y="70" font-family="Newsreader, Georgia, serif" font-size="60" font-weight="500" fill="#1A1917">P</text>
+              <!-- Malý trojúhelník Play uvnitř bříška písmene P -->
+              <polygon points="58,36 69,43 58,50" fill="none" stroke="#1A1917" stroke-width="1.6" stroke-linejoin="round" />
+              <!-- Jemná zvuková vlna podél spodní hrany -->
+              <path d="M12 86 H88 M16 83 V89 M20 81 V91 M24 84 V88 M28 80 V92 M32 82 V90 M36 84 V88 M40 79 V93 M44 82 V90 M48 84 V88 M52 80 V92 M56 83 V89 M60 81 V91 M64 84 V88 M68 80 V92 M72 82 V90 M76 84 V88 M80 81 V91 M84 83 V89" stroke="#1A1917" stroke-width="1.2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <span class="block font-serif text-lg sm:text-xl font-medium tracking-tight text-ink group-hover:text-terracotta transition-colors">
+              Jitka Pekárková
+            </span>
+            <span class="block text-[11px] sm:text-xs text-muted tracking-wide">
+              Střih &amp; postprodukce
+            </span>
+          </div>
         </a>
 
-        <!-- Desktop odkazy -->
-        <nav class="hidden md:flex items-center gap-8" aria-label="Hlavní navigace">
-          <a href="#o-mne" class="text-sm font-medium text-muted hover:text-ink transition-colors">O mně</a>
-          <a href="#sluzby" class="text-sm font-medium text-muted hover:text-ink transition-colors">Služby a ceník</a>
-          <a href="#ukazky" class="text-sm font-medium text-muted hover:text-ink transition-colors">Ukázky</a>
-          <a href="#faq" class="text-sm font-medium text-muted hover:text-ink transition-colors">FAQ</a>
+        <!-- Desktop navigace (aktualizované pořadí: O mně -> Ukázky -> Služby a ceník -> FAQ -> CTA) -->
+        <nav class="hidden md:flex items-center gap-7 lg:gap-8" aria-label="Hlavní navigace">
+          <a href="#o-mne" class="nav-link text-sm font-medium text-muted hover:text-ink transition-colors">O mně</a>
+          <a href="#ukazky" class="nav-link text-sm font-medium text-muted hover:text-ink transition-colors">Ukázky</a>
+          <a href="#cenik" class="nav-link text-sm font-medium text-muted hover:text-ink transition-colors">Služby a ceník</a>
+          <a href="#faq" class="nav-link text-sm font-medium text-muted hover:text-ink transition-colors">FAQ</a>
           <a href="#kontakt" class="inline-flex items-center justify-center px-4 py-2.5 text-sm font-medium text-white bg-terracotta hover:bg-terracottaDark rounded-lg transition-colors shadow-sm">
             Poptat spolupráci
           </a>
@@ -132,7 +191,7 @@
         <button
           id="mobile-menu-btn"
           type="button"
-          class="md:hidden inline-flex items-center justify-center p-2.5 rounded-lg text-ink hover:bg-borderWarm/50 transition-colors"
+          class="md:hidden inline-flex items-center justify-center p-2.5 rounded-lg text-ink hover:bg-sand transition-colors"
           aria-expanded="false"
           aria-controls="mobile-menu"
           aria-label="Otevřít menu"
@@ -149,11 +208,11 @@
 
     <!-- Mobilní menu -->
     <div id="mobile-menu" class="hidden md:hidden border-t border-borderWarm bg-paper">
-      <nav class="max-w-6xl mx-auto px-4 py-4 flex flex-col gap-2" aria-label="Mobilní navigace">
-        <a href="#o-mne" class="mobile-nav-link px-3 py-2.5 rounded-lg text-base font-medium text-ink hover:bg-borderWarm/40">O mně</a>
-        <a href="#sluzby" class="mobile-nav-link px-3 py-2.5 rounded-lg text-base font-medium text-ink hover:bg-borderWarm/40">Služby a ceník</a>
-        <a href="#ukazky" class="mobile-nav-link px-3 py-2.5 rounded-lg text-base font-medium text-ink hover:bg-borderWarm/40">Ukázky</a>
-        <a href="#faq" class="mobile-nav-link px-3 py-2.5 rounded-lg text-base font-medium text-ink hover:bg-borderWarm/40">FAQ</a>
+      <nav class="max-w-6xl mx-auto px-4 py-4 flex flex-col gap-1.5" aria-label="Mobilní navigace">
+        <a href="#o-mne" class="mobile-nav-link px-3 py-2.5 rounded-lg text-base font-medium text-ink hover:bg-sand">O mně</a>
+        <a href="#ukazky" class="mobile-nav-link px-3 py-2.5 rounded-lg text-base font-medium text-ink hover:bg-sand">Ukázky</a>
+        <a href="#cenik" class="mobile-nav-link px-3 py-2.5 rounded-lg text-base font-medium text-ink hover:bg-sand">Služby a ceník</a>
+        <a href="#faq" class="mobile-nav-link px-3 py-2.5 rounded-lg text-base font-medium text-ink hover:bg-sand">FAQ</a>
         <a href="#kontakt" class="mobile-nav-link mt-2 px-4 py-3 rounded-lg text-center text-base font-medium text-white bg-terracotta hover:bg-terracottaDark">
           Poptat spolupráci
         </a>
@@ -163,83 +222,92 @@
 
   <main>
     <!-- =========================================================
-         2. HERO SEKCE
+         1. HERO SEKCE (Dvou-sloupcová: text vlevo, portrét vpravo)
     ========================================================== -->
-    <section id="uvod" class="pt-14 pb-16 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28 border-b border-borderWarm">
+    <section id="uvod" class="pt-12 pb-16 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28 border-b border-borderWarm">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="max-w-3xl">
-          <!-- Štítek -->
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-card border border-borderWarm mb-6">
-            <span class="w-1.5 h-1.5 rounded-full bg-terracotta" aria-hidden="true"></span>
-            <span class="font-mono text-xs uppercase tracking-wider text-muted">
-              Střih a postprodukce · od roku 2010
-            </span>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- Levý sloupec: Text -->
+          <div class="lg:col-span-7">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sand border border-borderWarm mb-6">
+              <span class="w-1.5 h-1.5 rounded-full bg-terracotta" aria-hidden="true"></span>
+              <span class="text-xs font-medium uppercase tracking-wider text-muted">
+                Střih a postprodukce od roku 2010
+              </span>
+            </div>
+
+            <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.35rem] font-medium text-ink leading-[1.12] tracking-tight">
+              Střih a postprodukce, díky kterým vás lidé doposlouchají až do konce.
+            </h1>
+
+            <p class="mt-6 text-base sm:text-lg text-muted leading-relaxed max-w-2xl">
+              Z hrubého záznamu vytvořím srozumitelný, vyvážený celek bez hluchých míst a technických kazů. Stříhám od roku 2010 — hlídám řemeslo, vyprávěcí oblouk i citlivou práci s archivními materiály.
+            </p>
+
+            <!-- Tlačítka -->
+            <div class="mt-8 flex flex-col sm:flex-row gap-3.5">
+              <a href="#kontakt" class="inline-flex items-center justify-center px-6 py-3.5 text-base font-medium text-white bg-terracotta hover:bg-terracottaDark rounded-lg transition-colors shadow-sm">
+                Poptat spolupráci
+              </a>
+              <a href="#ukazky" class="inline-flex items-center justify-center px-6 py-3.5 text-base font-medium text-ink bg-white hover:bg-sand border border-borderWarm rounded-lg transition-colors">
+                Podívat se na ukázky
+              </a>
+            </div>
+
+            <!-- Lišta důvěry -->
+            <p class="mt-8 text-sm text-muted flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span>Stříhám od roku 2010</span>
+              <span class="text-terracotta" aria-hidden="true">·</span>
+              <span>Podcasty, YouTube i dokumentární formáty</span>
+              <span class="text-terracotta" aria-hidden="true">·</span>
+              <span>Autorka projektu Noční knihovna</span>
+            </p>
           </div>
 
-          <!-- Hlavní nadpis -->
-          <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.5rem] font-medium text-ink leading-[1.12] tracking-tight">
-            Střih a postprodukce, díky kterým vás lidé doposlouchají až do konce.
-          </h1>
+          <!-- Pravý sloupec: Portrét ze studia -->
+          <div class="lg:col-span-5">
+            <div class="relative max-w-md mx-auto lg:max-w-none">
+              <div class="relative rounded-2xl overflow-hidden bg-sand border border-borderWarm shadow-[0_14px_36px_-18px_rgba(26,25,23,0.18)]">
+                <img
+                  src="img/jitka-studio.png"
+                  alt="Jitka Pekárková ve studiu s podcastovým mikrofonem a sluchátky"
+                  class="w-full block"
+                  style="object-fit: cover; object-position: center 15%; aspect-ratio: 4/5;"
+                  onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                />
+                <!-- Stylový editorial placeholder pro náhled před nahráním fotky -->
+                <div class="hidden w-full flex flex-col items-center justify-center text-center p-8 bg-sand text-muted" style="aspect-ratio: 4/5;">
+                  <div class="w-14 h-14 rounded-full bg-paper border border-borderWarm flex items-center justify-center mb-4 text-terracotta">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+                    </svg>
+                  </div>
+                  <p class="font-serif text-lg text-ink">Fotografie: img/jitka-studio.png</p>
+                  <p class="mt-1.5 text-xs text-muted max-w-[240px]">(Jitka u podcastového stolu s mikrofonem)</p>
+                </div>
 
-          <!-- Podnadpis -->
-          <p class="mt-6 text-lg sm:text-xl text-muted leading-relaxed max-w-2xl">
-            Z hrubého záznamu vytvořím srozumitelný, vyvážený celek bez hluchých míst a technických kazů. Stříhám od roku 2010 — hlídám řemeslo, vyprávěcí oblouk i citlivou práci s archivními materiály.
-          </p>
-
-          <!-- Tlačítka -->
-          <div class="mt-9 flex flex-col sm:flex-row gap-3.5">
-            <a href="#kontakt" class="inline-flex items-center justify-center px-6 py-3.5 text-base font-medium text-white bg-terracotta hover:bg-terracottaDark rounded-lg transition-colors shadow-sm">
-              Poptat spolupráci
-            </a>
-            <a href="#ukazky" class="inline-flex items-center justify-center px-6 py-3.5 text-base font-medium text-ink bg-card hover:bg-borderWarm/40 border border-borderWarm rounded-lg transition-colors">
-              Podívat se na ukázky
-            </a>
-          </div>
-
-          <!-- Lišta důvěry -->
-          <p class="mt-8 text-sm text-muted flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <span>Stříhám od roku 2010</span>
-            <span class="text-terracotta" aria-hidden="true">·</span>
-            <span>Podcasty, YouTube i dokumentární formáty</span>
-            <span class="text-terracotta" aria-hidden="true">·</span>
-            <span>Autorka projektu Noční knihovna</span>
-          </p>
-        </div>
-
-        <!-- Minimalistická stylizovaná střihová časová osa (editorial detail) -->
-        <div class="mt-14 sm:mt-16 bg-card border border-borderWarm rounded-xl p-4 sm:p-5 shadow-sm" aria-hidden="true">
-          <div class="flex items-center justify-between text-[11px] font-mono text-muted pb-3 border-b border-borderWarm/80">
-            <div class="flex items-center gap-3">
-              <span class="text-ink font-medium">TIMELINE // MASTER_MIX</span>
-              <span class="hidden sm:inline text-muted/70">48 kHz · -16 LUFS</span>
+                <!-- Diskrétní štítek u spodní hrany fotografie -->
+                <div class="absolute bottom-3.5 left-3.5 right-3.5">
+                  <div class="bg-paper/92 backdrop-blur-sm border border-borderWarm rounded-xl px-4 py-2.5 text-center sm:text-left shadow-sm">
+                    <p class="text-xs sm:text-[13px] font-medium text-ink">
+                      15+ let ve střižně <span class="text-terracotta mx-1.5">·</span> Audio &amp; Video postprodukce
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="flex items-center gap-4">
-              <span class="hidden sm:inline">00:00:00</span>
-              <span class="text-terracotta font-medium">TC 00:15:00+</span>
-              <span>00:24:18</span>
-            </div>
-          </div>
-
-          <!-- Zvukové vlny a playhead -->
-          <div class="relative mt-4 h-16 sm:h-20 flex items-center gap-[3px] sm:gap-1 overflow-hidden">
-            <!-- Playhead linka -->
-            <div class="playhead-line absolute top-0 bottom-0 w-[2px] bg-terracotta z-10">
-              <div class="w-2.5 h-2.5 -ml-[4px] -mt-1 bg-terracotta rotate-45 rounded-[1px]"></div>
-            </div>
-            <!-- Generované sloupce audio vlny (vyplní JS pro čistý kód) -->
-            <div id="waveform-bars" class="w-full h-full flex items-center justify-between gap-[3px] sm:gap-1"></div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- =========================================================
-         3. SEKCE O MNĚ
+         2. O MNĚ
     ========================================================== -->
-    <section id="o-mne" class="py-16 sm:py-24 border-b border-borderWarm">
+    <section id="o-mne" class="py-16 sm:py-24 border-b border-borderWarm reveal">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl">
-          <span class="font-mono text-xs uppercase tracking-wider text-terracotta">O mně</span>
+          <span class="text-xs font-semibold uppercase tracking-widest text-terracotta">O mně</span>
           <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-medium text-ink leading-tight">
             Více než 15 let ve střižně. Bez zbytečných efektů, s citem pro obsah.
           </h2>
@@ -255,48 +323,44 @@
 
         <!-- 4 pilíře -->
         <div class="mt-12">
-          <h3 class="font-mono text-xs uppercase tracking-wider text-muted mb-5">
+          <h3 class="text-xs font-semibold uppercase tracking-widest text-muted mb-5">
             Na čem při postprodukci stavím
           </h3>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-            <!-- Pilíř 1 -->
-            <article class="bg-card border border-borderWarm rounded-xl p-6 sm:p-7">
-              <div class="flex items-center justify-between mb-3">
+            <article class="bg-sand/75 border border-borderWarm rounded-xl p-6 sm:p-7">
+              <div class="flex items-center justify-between mb-2.5">
                 <h4 class="font-serif text-xl font-medium text-ink">Tempo bez spěchu i bez vaty</h4>
-                <span class="font-mono text-xs text-terracotta">01</span>
+                <span class="text-xs font-semibold text-terracotta">01</span>
               </div>
               <p class="text-muted text-sm sm:text-base leading-relaxed">
                 Odstraním přeřeky, slepé uličky a zbytečné pauzy tak, aby řeč zůstala přirozená a neztratila dech.
               </p>
             </article>
 
-            <!-- Pilíř 2 -->
-            <article class="bg-card border border-borderWarm rounded-xl p-6 sm:p-7">
-              <div class="flex items-center justify-between mb-3">
+            <article class="bg-sand/75 border border-borderWarm rounded-xl p-6 sm:p-7">
+              <div class="flex items-center justify-between mb-2.5">
                 <h4 class="font-serif text-xl font-medium text-ink">Čistý, neúnavný zvuk</h4>
-                <span class="font-mono text-xs text-terracotta">02</span>
+                <span class="text-xs font-semibold text-terracotta">02</span>
               </div>
               <p class="text-muted text-sm sm:text-base leading-relaxed">
                 Šum, ozvěna nebo rozkolísaná hlasitost odradí publikum rychleji než nedokonalý obraz. Zvuk čistím a vyrovnávám tak, aby dobře zněl ve sluchátkách i v autě.
               </p>
             </article>
 
-            <!-- Pilíř 3 -->
-            <article class="bg-card border border-borderWarm rounded-xl p-6 sm:p-7">
-              <div class="flex items-center justify-between mb-3">
+            <article class="bg-sand/75 border border-borderWarm rounded-xl p-6 sm:p-7">
+              <div class="flex items-center justify-between mb-2.5">
                 <h4 class="font-serif text-xl font-medium text-ink">Logika vyprávění</h4>
-                <span class="font-mono text-xs text-terracotta">03</span>
+                <span class="text-xs font-semibold text-terracotta">03</span>
               </div>
               <p class="text-muted text-sm sm:text-base leading-relaxed">
                 Záběry nelepím za sebe mechanicky. Hlídám stavbu tématu, návaznost myšlenek a čitelnost i pro diváka, který se s tématem setkává poprvé.
               </p>
             </article>
 
-            <!-- Pilíř 4 -->
-            <article class="bg-card border border-borderWarm rounded-xl p-6 sm:p-7">
-              <div class="flex items-center justify-between mb-3">
+            <article class="bg-sand/75 border border-borderWarm rounded-xl p-6 sm:p-7">
+              <div class="flex items-center justify-between mb-2.5">
                 <h4 class="font-serif text-xl font-medium text-ink">Citlivá práce s archivem</h4>
-                <span class="font-mono text-xs text-terracotta">04</span>
+                <span class="text-xs font-semibold text-terracotta">04</span>
               </div>
               <p class="text-muted text-sm sm:text-base leading-relaxed">
                 Dobové fotografie, dokumenty, mapy i starší záznamy zasazuji do kontextu tak, aby obraz nerušil, ale vysvětloval.
@@ -305,7 +369,6 @@
           </div>
         </div>
 
-        <!-- Závěrečná věta sekce -->
         <p class="mt-10 text-base sm:text-lg text-ink font-medium max-w-3xl border-l-2 border-terracotta pl-5">
           Spolupracuji s tvůrci podcastů, odborníky, firmami i institucemi, kteří hledají spolehlivou postprodukci a nechtějí svému střihači vysvětlovat základy.
         </p>
@@ -313,145 +376,20 @@
     </section>
 
     <!-- =========================================================
-         4. SLUŽBY A ORIENTAČNÍ CENÍK
+         3. UKÁZKY PRÁCE & AUTORSKÝ PROJEKT: NOČNÍ KNIHOVNA
+            (Umístěno PŘED ceníkem)
     ========================================================== -->
-    <section id="sluzby" class="py-16 sm:py-24 border-b border-borderWarm">
+    <section id="ukazky" class="py-16 sm:py-24 border-b border-borderWarm reveal">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="max-w-3xl">
-          <span class="font-mono text-xs uppercase tracking-wider text-terracotta">Spolupráce</span>
-          <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-medium text-ink leading-tight">
-            Služby a orientační ceník
-          </h2>
-          <p class="mt-4 text-base sm:text-lg text-muted leading-relaxed">
-            Každý projekt má jinou náročnost podkladů. Níže najdete přehled nejčastějších formátů s orientačními cenami — přesnou částku i termín si vždy odsouhlasíme předem po zhlédnutí ukázky vašeho materiálu.
-          </p>
-        </div>
-
-        <!-- 4 cenové karty (2x2 mřížka) -->
-        <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <!-- Karta 1: Audio podcast -->
-          <div class="bg-card border border-borderWarm rounded-xl p-6 sm:p-8 flex flex-col justify-between">
-            <div>
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-borderWarm">
-                <h3 class="font-serif text-2xl font-medium text-ink">Audio podcast</h3>
-                <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-paper border border-borderWarm text-muted">
-                  1–2 hlasy, do 60 min
-                </span>
-              </div>
-              <p class="mt-5 text-sm sm:text-base text-muted leading-relaxed">
-                Úprava tempa, odstranění přeřeků a hluchých míst, vyčištění a vyrovnání zvuku, mastering na podcastové standardy, vložení znělek, export a časové značky.
-              </p>
-            </div>
-            <div class="mt-7 pt-4 border-t border-borderWarm/70 flex items-baseline justify-between">
-              <span class="text-xs uppercase tracking-wider font-mono text-muted">Orientačně</span>
-              <span class="font-serif text-2xl font-medium text-terracotta">od 2 200 Kč / díl</span>
-            </div>
-          </div>
-
-          <!-- Karta 2: Video podcast / YouTube rozhovor -->
-          <div class="bg-card border border-borderWarm rounded-xl p-6 sm:p-8 flex flex-col justify-between">
-            <div>
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-borderWarm">
-                <h3 class="font-serif text-2xl font-medium text-ink">Video podcast / YouTube rozhovor</h3>
-                <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-paper border border-borderWarm text-muted">
-                  1–2 kamery, do 60 min
-                </span>
-              </div>
-              <p class="mt-5 text-sm sm:text-base text-muted leading-relaxed">
-                Synchronizace obrazu a zvuku, přirozené přepínání kamer, čištění a mastering zvuku, základní barevné sladění, jmenovky a kapitoly, export videa + samostatný audio master.
-              </p>
-            </div>
-            <div class="mt-7 pt-4 border-t border-borderWarm/70 flex items-baseline justify-between">
-              <span class="text-xs uppercase tracking-wider font-mono text-muted">Orientačně</span>
-              <span class="font-serif text-2xl font-medium text-terracotta">od 4 200 Kč / díl</span>
-            </div>
-          </div>
-
-          <!-- Karta 3: Multicam & delší formát -->
-          <div class="bg-card border border-borderWarm rounded-xl p-6 sm:p-8 flex flex-col justify-between">
-            <div>
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-borderWarm">
-                <h3 class="font-serif text-2xl font-medium text-ink">Multicam &amp; delší formát</h3>
-                <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-paper border border-borderWarm text-muted">
-                  2–3 kamery, 60–90 min
-                </span>
-              </div>
-              <p class="mt-5 text-sm sm:text-base text-muted leading-relaxed">
-                Multikamerová synchronizace a střih, vícepásmová úprava zvuku více řečníků, sjednocení barev napříč kamerami, grafické předěly, export video + audio. <span class="text-ink/80">(Nad 90 min doplatek za každých 15 min.)</span>
-              </p>
-            </div>
-            <div class="mt-7 pt-4 border-t border-borderWarm/70 flex items-baseline justify-between">
-              <span class="text-xs uppercase tracking-wider font-mono text-muted">Orientačně</span>
-              <span class="font-serif text-2xl font-medium text-terracotta">od 6 200 Kč / díl</span>
-            </div>
-          </div>
-
-          <!-- Karta 4: Autorská a dokumentární postprodukce -->
-          <div class="bg-card border border-borderWarm rounded-xl p-6 sm:p-8 flex flex-col justify-between">
-            <div>
-              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-borderWarm">
-                <h3 class="font-serif text-2xl font-medium text-ink">Autorská a dokumentární postprodukce</h3>
-                <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-paper border border-borderWarm text-muted">
-                  Výstup 15–25 min
-                </span>
-              </div>
-              <p class="mt-5 text-sm sm:text-base text-muted leading-relaxed">
-                Stavba vyprávěcího oblouku, práce s B-rollem a archivními materiály, přehledná grafika (časové osy, mapy, popisky), čistý voiceover a citlivý hudební podkres.
-              </p>
-            </div>
-            <div class="mt-7 pt-4 border-t border-borderWarm/70 flex items-baseline justify-between">
-              <span class="text-xs uppercase tracking-wider font-mono text-muted">Orientačně</span>
-              <span class="font-serif text-2xl font-medium text-terracotta">od 7 500 Kč / díl</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Pravidelná spolupráce a doplňky -->
-        <div class="mt-10 bg-card border border-borderWarm rounded-xl p-6 sm:p-8">
-          <h3 class="font-serif text-xl sm:text-2xl font-medium text-ink">
-            Pravidelná spolupráce a doplňky
-          </h3>
-          <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5 text-sm sm:text-base">
-            <div class="pb-4 border-b border-borderWarm/70 md:border-b-0 md:pb-0">
-              <p class="font-medium text-ink">Měsíční balíček (4 epizody / měsíc)</p>
-              <p class="mt-1 text-muted">Garantovaný termín v mém kalendáři a zvýhodněná sazba (10–15 % pod cenou kusových epizod).</p>
-            </div>
-            <div class="pb-4 border-b border-borderWarm/70 md:border-b-0 md:pb-0">
-              <p class="font-medium text-ink">Krátké formáty (Reels / Shorts / TikTok)</p>
-              <p class="mt-1 text-muted">Výběr silných momentů z hotové epizody, přestřih na výšku a čitelné titulky — <strong class="font-medium text-ink">900 Kč / ks</strong> (balíček 4 klipů za <strong class="font-medium text-ink">3 200 Kč</strong>).</p>
-            </div>
-            <div class="pb-4 border-b border-borderWarm/70 md:border-b-0 md:pb-0">
-              <p class="font-medium text-ink">Konzultace a menší postprodukční zásahy</p>
-              <p class="mt-1 text-muted"><strong class="font-medium text-ink">1 350 Kč / hod.</strong> (účtováno po započatých 30 minutách).</p>
-            </div>
-            <div>
-              <p class="font-medium text-ink">Expresní dodání do 48 hodin</p>
-              <p class="mt-1 text-muted">Po předchozí domluvě s příplatkem <strong class="font-medium text-ink">+30 %</strong>.</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Poznámka pod ceníkem -->
-        <p class="mt-5 text-sm text-muted">
-          V ceně každé epizody jsou až 2 kola věcných připomínek. Nejsem plátce DPH.
-        </p>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         5. UKÁZKY PRÁCE & AUTORSKÝ PROJEKT NOČNÍ KNIHOVNA
-    ========================================================== -->
-    <section id="ukazky" class="py-16 sm:py-24 border-b border-borderWarm">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="max-w-3xl">
-          <span class="font-mono text-xs uppercase tracking-wider text-terracotta">Portfolio</span>
+          <span class="text-xs font-semibold uppercase tracking-widest text-terracotta">Portfolio</span>
           <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-medium text-ink leading-tight">
             Ukázky práce
           </h2>
         </div>
 
-        <!-- První blok: Výběr z portfoliového playlistu -->
-        <div class="mt-10 bg-card border border-borderWarm rounded-xl p-6 sm:p-8">
+        <!-- Část A: Portfoliový playlist -->
+        <div class="mt-10 bg-white border border-borderWarm rounded-2xl p-6 sm:p-8 shadow-sm">
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div class="lg:col-span-5">
               <h3 class="font-serif text-2xl font-medium text-ink">
@@ -467,7 +405,7 @@
                   rel="noopener noreferrer"
                   class="inline-flex items-center gap-2 px-5 py-3 text-sm font-medium text-white bg-terracotta hover:bg-terracottaDark rounded-lg transition-colors"
                 >
-                  <span>Otevřít celý playlist na YouTube</span>
+                  <span>Otevřít výběr prací na YouTube</span>
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5h5v5M10 14L19 5M19 13v6H5V5h6" />
                   </svg>
@@ -477,7 +415,7 @@
 
             <!-- Responzivní YouTube Embed -->
             <div class="lg:col-span-7">
-              <div class="relative w-full aspect-video rounded-lg overflow-hidden bg-ink border border-borderWarm">
+              <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-ink border border-borderWarm">
                 <iframe
                   class="absolute inset-0 w-full h-full"
                   src="https://www.youtube.com/embed/videoseries?list=PLCO7y1ZjARxfSrrSGGt1FbuhnbSrITTxF"
@@ -492,64 +430,57 @@
           </div>
         </div>
 
-        <!-- Druhý blok: Tmavý archivní editorial pro Noční knihovnu -->
-        <div class="mt-10 bg-archive text-[#F3EFE6] rounded-2xl p-7 sm:p-10 lg:p-12 border border-archiveBorder shadow-sm">
+        <!-- Část B: Tmavý archivní blok pro autorský projekt Noční knihovna -->
+        <div class="mt-10 bg-archive text-parchment rounded-2xl p-7 sm:p-10 lg:p-12 border border-archiveBorder shadow-sm">
           <div class="max-w-3xl">
-            <span class="font-mono text-xs uppercase tracking-[0.16em] text-gold">
+            <span class="text-xs font-semibold uppercase tracking-[0.18em] text-gold">
               Autorský projekt
             </span>
             <h3 class="mt-3 font-serif text-3xl sm:text-4xl font-medium text-white">
               Noční knihovna
             </h3>
-            <p class="mt-2 font-serif italic text-lg sm:text-xl text-gold/90">
+            <p class="mt-2 font-serif italic text-lg sm:text-xl text-gold">
               Česká historie v souvislostech — bez bulváru a zbytečného patosu.
             </p>
-            <p class="mt-5 text-sm sm:text-base text-[#C9C5BC] leading-relaxed">
+            <p class="mt-5 text-sm sm:text-base text-parchment/80 leading-relaxed">
               Noční knihovna je můj vlastní autorský projekt a zároveň nejkomplexnější ukázka toho, jak přemýšlím nad strukturou, obrazem i zvukem. Vyprávím v ní českou historii distingovaně a s důrazem na příčiny a důsledky — každý příběh stavím na ose:
             </p>
           </div>
 
-          <!-- Vizuální 3-kroková osa -->
-          <div class="mt-7 grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            <div class="bg-archiveCard border border-archiveBorder rounded-xl px-5 py-4 flex items-center justify-between">
-              <div>
-                <span class="font-mono text-[11px] text-gold uppercase">01 / Kontext</span>
-                <p class="font-serif text-lg text-white mt-0.5">Co předcházelo</p>
-              </div>
-              <span class="hidden sm:inline text-gold font-mono" aria-hidden="true">→</span>
-            </div>
-            <div class="bg-archiveCard border border-gold/40 rounded-xl px-5 py-4 flex items-center justify-between">
-              <div>
-                <span class="font-mono text-[11px] text-gold uppercase">02 / Jádro</span>
-                <p class="font-serif text-lg text-white mt-0.5">Událost</p>
-              </div>
-              <span class="hidden sm:inline text-gold font-mono" aria-hidden="true">→</span>
-            </div>
-            <div class="bg-archiveCard border border-archiveBorder rounded-xl px-5 py-4">
-              <span class="font-mono text-[11px] text-gold uppercase">03 / Důsledky</span>
-              <p class="font-serif text-lg text-white mt-0.5">Co následovalo</p>
-            </div>
+          <!-- Vizuální vyprávěcí osa -->
+          <div class="mt-7 inline-flex flex-wrap items-center gap-2 sm:gap-3 bg-archiveCard border border-gold/35 rounded-xl px-5 py-3.5 text-sm sm:text-base font-serif text-parchment">
+            <span>Co předcházelo</span>
+            <span class="text-gold" aria-hidden="true">→</span>
+            <span class="text-white font-medium">Událost</span>
+            <span class="text-gold" aria-hidden="true">→</span>
+            <span>Co následovalo</span>
           </div>
 
-          <!-- Formáty projektu -->
-          <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm sm:text-base">
-            <div class="bg-archiveCard/60 border border-archiveBorder rounded-xl p-5 sm:p-6">
-              <h4 class="font-medium text-white">Delší YouTube epizody (15–25 minut)</h4>
-              <p class="mt-2 text-[#C9C5BC] leading-relaxed">
+          <!-- 3 strukturované body -->
+          <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="bg-archiveCard border border-archiveBorder rounded-xl p-5 sm:p-6">
+              <h4 class="font-serif text-lg font-medium text-white">Delší YouTube epizody (15–25 min)</h4>
+              <p class="mt-2 text-sm text-parchment/75 leading-relaxed">
                 Kompletní postprodukce od vyprávěcí struktury přes práci s dobovým archivem a mapami až po čistý voiceover a vyvážený zvukový mix.
               </p>
             </div>
-            <div class="bg-archiveCard/60 border border-archiveBorder rounded-xl p-5 sm:p-6">
-              <h4 class="font-medium text-white">Doprovodný ekosystém</h4>
-              <p class="mt-2 text-[#C9C5BC] leading-relaxed">
+            <div class="bg-archiveCard border border-archiveBorder rounded-xl p-5 sm:p-6">
+              <h4 class="font-serif text-lg font-medium text-white">Doprovodný ekosystém</h4>
+              <p class="mt-2 text-sm text-parchment/75 leading-relaxed">
                 Články na webu, přehledné časové osy, mapy a kartotéky, interaktivní kvízy i doplňky využitelné k maturitě nebo vlastnímu bádání.
+              </p>
+            </div>
+            <div class="bg-archiveCard border border-archiveBorder rounded-xl p-5 sm:p-6">
+              <h4 class="font-serif text-lg font-medium text-white">Multiplatformní distribuce</h4>
+              <p class="mt-2 text-sm text-parchment/75 leading-relaxed">
+                Web NocniKnihovna.cz, YouTube (@NocniKnihovna), Spotify, Seznam Podcasty a Forendors.
               </p>
             </div>
           </div>
 
-          <!-- Proč to zde ukazuji -->
-          <p class="mt-7 text-sm sm:text-base text-[#E2DDD3] border-l-2 border-gold pl-4 leading-relaxed max-w-3xl">
-            Všechno, co nabízím klientům — od udržení pozornosti u dvacetiminutového videa až po čistý zvuk a systematickou přípravu výstupů pro různé platformy — denně ověřuji na vlastním projektu.
+          <!-- Závěrečná poznámka -->
+          <p class="mt-8 text-sm sm:text-base text-parchment/90 border-l-2 border-gold pl-4 leading-relaxed max-w-3xl">
+            Proč to na svém klientském webu ukazuji? Protože všechno, co nabízím klientům — od udržení pozornosti u dvacetiminutového videa až po čistý zvuk a systematickou přípravu výstupů pro různé platformy — denně ověřuji na vlastním projektu.
           </p>
 
           <!-- Odkazy na kanály -->
@@ -558,7 +489,7 @@
               href="https://nocniknihovna.cz"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium bg-gold text-archive hover:bg-[#e1b866] transition-colors"
+              class="inline-flex items-center px-4 py-2.5 rounded-full text-sm font-medium bg-gold text-archive hover:bg-[#d6b87c] transition-colors"
             >
               Web NocniKnihovna.cz
             </a>
@@ -566,34 +497,34 @@
               href="https://www.youtube.com/@NocniKnihovna"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium bg-archiveCard border border-archiveBorder text-white hover:border-gold transition-colors"
+              class="inline-flex items-center px-4 py-2.5 rounded-full text-sm font-medium bg-archiveCard border border-archiveBorder text-parchment hover:border-gold transition-colors"
             >
               YouTube @NocniKnihovna
             </a>
-            <!-- DOPLNIT: Přesný odkaz na Spotify pořad Noční knihovna -->
+            <!-- DOPLNIT: odkaz na Spotify -->
             <a
-              href="https://open.spotify.com/"
+              href="#"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium bg-archiveCard border border-archiveBorder text-[#E2DDD3] hover:border-gold transition-colors"
+              class="inline-flex items-center px-4 py-2.5 rounded-full text-sm font-medium bg-archiveCard border border-archiveBorder text-parchment/85 hover:border-gold transition-colors"
             >
               Spotify
             </a>
-            <!-- DOPLNIT: Přesný odkaz na Seznam Podcasty -->
+            <!-- DOPLNIT: odkaz na Seznam Podcasty -->
             <a
-              href="https://podcasty.seznam.cz/"
+              href="#"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium bg-archiveCard border border-archiveBorder text-[#E2DDD3] hover:border-gold transition-colors"
+              class="inline-flex items-center px-4 py-2.5 rounded-full text-sm font-medium bg-archiveCard border border-archiveBorder text-parchment/85 hover:border-gold transition-colors"
             >
               Seznam Podcasty
             </a>
-            <!-- DOPLNIT: Přesný odkaz na Forendors profil -->
+            <!-- DOPLNIT: odkaz na Forendors -->
             <a
-              href="https://www.forendors.cz/"
+              href="#"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium bg-archiveCard border border-archiveBorder text-[#E2DDD3] hover:border-gold transition-colors"
+              class="inline-flex items-center px-4 py-2.5 rounded-full text-sm font-medium bg-archiveCard border border-archiveBorder text-parchment/85 hover:border-gold transition-colors"
             >
               Forendors
             </a>
@@ -603,23 +534,152 @@
     </section>
 
     <!-- =========================================================
-         6. ČASTÉ OTÁZKY (FAQ AKORDEON)
+         4. SLUŽBY A ORIENTAČNÍ CENÍK
+            (Umístěno ZA ukázkami)
     ========================================================== -->
-    <section id="faq" class="py-16 sm:py-24 border-b border-borderWarm">
+    <section id="cenik" class="py-16 sm:py-24 border-b border-borderWarm reveal">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl">
+          <span class="text-xs font-semibold uppercase tracking-widest text-terracotta">Spolupráce</span>
+          <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-medium text-ink leading-tight">
+            Služby a orientační ceník
+          </h2>
+          <p class="mt-4 text-base sm:text-lg text-muted leading-relaxed">
+            Každý projekt má jinou náročnost podkladů. Níže najdete přehled nejčastějších formátů s orientačními cenami — přesnou částku i termín si vždy odsouhlasíme předem po zhlédnutí ukázky vašeho materiálu.
+          </p>
+        </div>
+
+        <!-- 2x2 mřížka 4 cenových karet -->
+        <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- 1. Audio podcast -->
+          <div class="bg-white border border-borderWarm rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-borderWarm">
+                <h3 class="font-serif text-2xl font-medium text-ink">Audio podcast</h3>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-sand text-muted">
+                  1–2 hlasy, do 60 min
+                </span>
+              </div>
+              <p class="mt-5 text-sm sm:text-base text-muted leading-relaxed">
+                Úprava tempa, odstranění přeřeků a hluchých míst, vyčištění a vyrovnání zvuku, mastering na podcastové standardy, vložení znělek, export a časové značky.
+              </p>
+            </div>
+            <div class="mt-7 pt-4 border-t border-borderWarm/70 flex items-baseline justify-between">
+              <span class="text-xs uppercase tracking-wider font-medium text-muted">Orientačně</span>
+              <span class="font-serif text-2xl font-medium text-terracotta">od 2 200 Kč / díl</span>
+            </div>
+          </div>
+
+          <!-- 2. Video podcast / YouTube rozhovor (Nejčastější volba) -->
+          <div class="relative bg-white border-2 border-terracotta/40 rounded-2xl p-6 sm:p-8 flex flex-col justify-between shadow-sm">
+            <span class="absolute -top-3 right-6 px-3 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-terracotta text-white">
+              Nejčastější volba
+            </span>
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-borderWarm">
+                <h3 class="font-serif text-2xl font-medium text-ink">Video podcast / YouTube rozhovor</h3>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-sand text-muted">
+                  1–2 kamery, do 60 min
+                </span>
+              </div>
+              <p class="mt-5 text-sm sm:text-base text-muted leading-relaxed">
+                Synchronizace obrazu a zvuku, přirozené přepínání kamer, čištění a mastering zvuku, základní barevné sladění, jmenovky a kapitoly, export videa + samostatný audio master.
+              </p>
+            </div>
+            <div class="mt-7 pt-4 border-t border-borderWarm/70 flex items-baseline justify-between">
+              <span class="text-xs uppercase tracking-wider font-medium text-muted">Orientačně</span>
+              <span class="font-serif text-2xl font-medium text-terracotta">od 4 200 Kč / díl</span>
+            </div>
+          </div>
+
+          <!-- 3. Multicam & delší formát -->
+          <div class="bg-white border border-borderWarm rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-borderWarm">
+                <h3 class="font-serif text-2xl font-medium text-ink">Multicam &amp; delší formát</h3>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-sand text-muted">
+                  2–3 kamery, 60–90 min
+                </span>
+              </div>
+              <p class="mt-5 text-sm sm:text-base text-muted leading-relaxed">
+                Multikamerová synchronizace a střih, vícepásmová úprava zvuku více řečníků, sjednocení barev napříč kamerami, grafické předěly, export video + audio. Nad 90 min doplatek za každých 15 min.
+              </p>
+            </div>
+            <div class="mt-7 pt-4 border-t border-borderWarm/70 flex items-baseline justify-between">
+              <span class="text-xs uppercase tracking-wider font-medium text-muted">Orientačně</span>
+              <span class="font-serif text-2xl font-medium text-terracotta">od 6 200 Kč / díl</span>
+            </div>
+          </div>
+
+          <!-- 4. Autorská a dokumentární postprodukce -->
+          <div class="bg-white border border-borderWarm rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-borderWarm">
+                <h3 class="font-serif text-2xl font-medium text-ink">Autorská a dokumentární postprodukce</h3>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-sand text-muted">
+                  Výstup 15–25 min
+                </span>
+              </div>
+              <p class="mt-5 text-sm sm:text-base text-muted leading-relaxed">
+                Stavba vyprávěcího oblouku, práce s B-rollem a archivními materiály, přehledná grafika (časové osy, mapy, popisky), čistý voiceover a citlivý hudební podkres.
+              </p>
+            </div>
+            <div class="mt-7 pt-4 border-t border-borderWarm/70 flex items-baseline justify-between">
+              <span class="text-xs uppercase tracking-wider font-medium text-muted">Orientačně</span>
+              <span class="font-serif text-2xl font-medium text-terracotta">od 7 500 Kč / díl</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doplňkový pás: Pravidelná spolupráce a doplňky -->
+        <div class="mt-10 bg-sand border border-borderWarm rounded-2xl p-6 sm:p-8">
+          <h3 class="font-serif text-xl sm:text-2xl font-medium text-ink">
+            Pravidelná spolupráce a doplňky
+          </h3>
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-5 text-sm sm:text-base">
+            <div>
+              <p class="font-semibold text-ink">Měsíční balíček (4 epizody / měsíc)</p>
+              <p class="mt-1 text-muted">Garantovaný termín v kalendáři a zvýhodněná sazba (cca 10–15 % pod cenou kusových epizod).</p>
+            </div>
+            <div>
+              <p class="font-semibold text-ink">Krátké formáty (Reels / Shorts / TikTok)</p>
+              <p class="mt-1 text-muted">Výběr silných momentů, přestřih na výšku a čitelné titulky — <strong class="font-semibold text-ink">900 Kč / ks</strong> (balíček 4 klipů za <strong class="font-semibold text-ink">3 200 Kč</strong>).</p>
+            </div>
+            <div>
+              <p class="font-semibold text-ink">Konzultace a menší zásahy</p>
+              <p class="mt-1 text-muted"><strong class="font-semibold text-ink">1 350 Kč / hod.</strong> (účtováno po započatých 30 minutách).</p>
+            </div>
+            <div>
+              <p class="font-semibold text-ink">Expresní dodání do 48 hodin</p>
+              <p class="mt-1 text-muted">Po předchozí domluvě s příplatkem <strong class="font-semibold text-ink">+30 %</strong>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- DOPLNIT: upravit dle statusu DPH -->
+        <p class="mt-5 text-sm text-muted">
+          V ceně každé epizody jsou až 2 kola věcných připomínek. Nejsem plátce DPH.
+        </p>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. ČASTÉ OTÁZKY (FAQ AKORDEON)
+    ========================================================== -->
+    <section id="faq" class="py-16 sm:py-24 border-b border-borderWarm reveal">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div>
-          <span class="font-mono text-xs uppercase tracking-wider text-terracotta">Prakticky</span>
+          <span class="text-xs font-semibold uppercase tracking-widest text-terracotta">Prakticky</span>
           <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-medium text-ink leading-tight">
             Časté otázky
           </h2>
         </div>
 
         <div class="mt-10 divide-y divide-borderWarm border-t border-b border-borderWarm" id="faq-list">
-          <!-- FAQ 1 -->
           <div class="faq-item py-5" data-open="false">
             <button type="button" class="faq-trigger w-full flex items-center justify-between gap-4 text-left" aria-expanded="false">
               <span class="font-serif text-lg sm:text-xl font-medium text-ink">Jakým způsobem vám předám materiály?</span>
-              <span class="faq-icon flex-shrink-0 w-7 h-7 rounded-full border border-borderWarm flex items-center justify-center text-terracotta font-mono text-lg leading-none" aria-hidden="true">+</span>
+              <span class="faq-icon flex-shrink-0 w-7 h-7 rounded-full border border-borderWarm flex items-center justify-center text-terracotta text-lg leading-none" aria-hidden="true">+</span>
             </button>
             <div class="faq-content">
               <div class="faq-inner">
@@ -630,11 +690,10 @@
             </div>
           </div>
 
-          <!-- FAQ 2 -->
           <div class="faq-item py-5" data-open="false">
             <button type="button" class="faq-trigger w-full flex items-center justify-between gap-4 text-left" aria-expanded="false">
               <span class="font-serif text-lg sm:text-xl font-medium text-ink">Jak dlouho trvá zpracování jedné epizody?</span>
-              <span class="faq-icon flex-shrink-0 w-7 h-7 rounded-full border border-borderWarm flex items-center justify-center text-terracotta font-mono text-lg leading-none" aria-hidden="true">+</span>
+              <span class="faq-icon flex-shrink-0 w-7 h-7 rounded-full border border-borderWarm flex items-center justify-center text-terracotta text-lg leading-none" aria-hidden="true">+</span>
             </button>
             <div class="faq-content">
               <div class="faq-inner">
@@ -645,11 +704,10 @@
             </div>
           </div>
 
-          <!-- FAQ 3 -->
           <div class="faq-item py-5" data-open="false">
             <button type="button" class="faq-trigger w-full flex items-center justify-between gap-4 text-left" aria-expanded="false">
               <span class="font-serif text-lg sm:text-xl font-medium text-ink">Kolik kol úprav je zahrnuto v ceně?</span>
-              <span class="faq-icon flex-shrink-0 w-7 h-7 rounded-full border border-borderWarm flex items-center justify-center text-terracotta font-mono text-lg leading-none" aria-hidden="true">+</span>
+              <span class="faq-icon flex-shrink-0 w-7 h-7 rounded-full border border-borderWarm flex items-center justify-center text-terracotta text-lg leading-none" aria-hidden="true">+</span>
             </button>
             <div class="faq-content">
               <div class="faq-inner">
@@ -660,11 +718,10 @@
             </div>
           </div>
 
-          <!-- FAQ 4 -->
           <div class="faq-item py-5" data-open="false">
             <button type="button" class="faq-trigger w-full flex items-center justify-between gap-4 text-left" aria-expanded="false">
               <span class="font-serif text-lg sm:text-xl font-medium text-ink">Dokážete zachránit i horší zvuk z domácího nahrávání?</span>
-              <span class="faq-icon flex-shrink-0 w-7 h-7 rounded-full border border-borderWarm flex items-center justify-center text-terracotta font-mono text-lg leading-none" aria-hidden="true">+</span>
+              <span class="faq-icon flex-shrink-0 w-7 h-7 rounded-full border border-borderWarm flex items-center justify-center text-terracotta text-lg leading-none" aria-hidden="true">+</span>
             </button>
             <div class="faq-content">
               <div class="faq-inner">
@@ -675,11 +732,10 @@
             </div>
           </div>
 
-          <!-- FAQ 5 -->
           <div class="faq-item py-5" data-open="false">
             <button type="button" class="faq-trigger w-full flex items-center justify-between gap-4 text-left" aria-expanded="false">
               <span class="font-serif text-lg sm:text-xl font-medium text-ink">Zajišťujete i samotné natáčení?</span>
-              <span class="faq-icon flex-shrink-0 w-7 h-7 rounded-full border border-borderWarm flex items-center justify-center text-terracotta font-mono text-lg leading-none" aria-hidden="true">+</span>
+              <span class="faq-icon flex-shrink-0 w-7 h-7 rounded-full border border-borderWarm flex items-center justify-center text-terracotta text-lg leading-none" aria-hidden="true">+</span>
             </button>
             <div class="faq-content">
               <div class="faq-inner">
@@ -690,11 +746,10 @@
             </div>
           </div>
 
-          <!-- FAQ 6 -->
           <div class="faq-item py-5" data-open="false">
             <button type="button" class="faq-trigger w-full flex items-center justify-between gap-4 text-left" aria-expanded="false">
               <span class="font-serif text-lg sm:text-xl font-medium text-ink">Věnujete se ještě automatizacím a technické podpoře webů?</span>
-              <span class="faq-icon flex-shrink-0 w-7 h-7 rounded-full border border-borderWarm flex items-center justify-center text-terracotta font-mono text-lg leading-none" aria-hidden="true">+</span>
+              <span class="faq-icon flex-shrink-0 w-7 h-7 rounded-full border border-borderWarm flex items-center justify-center text-terracotta text-lg leading-none" aria-hidden="true">+</span>
             </button>
             <div class="faq-content">
               <div class="faq-inner">
@@ -705,11 +760,10 @@
             </div>
           </div>
 
-          <!-- FAQ 7 -->
           <div class="faq-item py-5" data-open="false">
             <button type="button" class="faq-trigger w-full flex items-center justify-between gap-4 text-left" aria-expanded="false">
               <span class="font-serif text-lg sm:text-xl font-medium text-ink">Můžeme si spolupráci nejdřív vyzkoušet na jednom díle?</span>
-              <span class="faq-icon flex-shrink-0 w-7 h-7 rounded-full border border-borderWarm flex items-center justify-center text-terracotta font-mono text-lg leading-none" aria-hidden="true">+</span>
+              <span class="faq-icon flex-shrink-0 w-7 h-7 rounded-full border border-borderWarm flex items-center justify-center text-terracotta text-lg leading-none" aria-hidden="true">+</span>
             </button>
             <div class="faq-content">
               <div class="faq-inner">
@@ -724,14 +778,14 @@
     </section>
 
     <!-- =========================================================
-         7. KONTAKT A POPTÁVKOVÝ FORMULÁŘ
+         6. KONTAKT / CTA (S druhou portrétní fotografií)
     ========================================================== -->
-    <section id="kontakt" class="py-16 sm:py-24">
+    <section id="kontakt" class="py-16 sm:py-24 reveal">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          <!-- Levý sloupec: Text a přímý kontakt -->
+          <!-- Levý sloupec: Text + osobní kontaktní karta s fotografií -->
           <div class="lg:col-span-5">
-            <span class="font-mono text-xs uppercase tracking-wider text-terracotta">Kontakt</span>
+            <span class="text-xs font-semibold uppercase tracking-widest text-terracotta">Kontakt</span>
             <h2 class="mt-2 font-serif text-3xl sm:text-4xl font-medium text-ink leading-tight">
               Máte natočeno a nechcete trávit večery ve střižně?
             </h2>
@@ -739,52 +793,69 @@
               Napište mi pár vět o svém podcastu nebo video projektu. Přidejte prosím odkaz na předchozí epizodu (nebo krátkou ukázku hrubého záznamu) a představu, jak často chcete vydávat. Do dvou pracovních dnů se ozvu s návrhem postupu, volným termínem a konkrétní cenou.
             </p>
 
-            <!-- Přímé kontakty -->
-            <div class="mt-8 space-y-4">
-              <div class="bg-card border border-borderWarm rounded-xl p-5">
-                <p class="font-mono text-xs uppercase tracking-wider text-muted">E-mail</p>
-                <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
-                  <a href="mailto:online@jitkap.cz" class="font-serif text-xl text-ink hover:text-terracotta transition-colors">
-                    online@jitkap.cz
-                  </a>
-                  <button
-                    id="copy-email-btn"
-                    type="button"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-muted hover:text-ink bg-paper border border-borderWarm rounded-lg transition-colors"
-                  >
-                    <span id="copy-email-label">Zkopírovat</span>
-                  </button>
+            <!-- Osobní kontaktní karta s druhým portrétem -->
+            <div class="mt-8 bg-sand border border-borderWarm rounded-2xl p-5 sm:p-6">
+              <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-5 items-start sm:items-center lg:items-start xl:items-center">
+                <!-- Portrét -->
+                <div class="w-28 sm:w-32 flex-shrink-0 rounded-xl overflow-hidden bg-paper border border-borderWarm">
+                  <img
+                    src="img/jitka-portret.jpg"
+                    alt="Jitka Pekárková"
+                    class="w-full block"
+                    style="aspect-ratio: 4/5; object-fit: cover; object-position: top center;"
+                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                  />
+                  <div class="hidden w-full flex flex-col items-center justify-center text-center p-3 bg-paper text-muted" style="aspect-ratio: 4/5;">
+                    <span class="text-[11px] font-medium text-ink leading-snug">Fotografie:<br />img/jitka-portret.jpg</span>
+                  </div>
                 </div>
-              </div>
 
-              <div class="bg-card border border-borderWarm rounded-xl p-5">
-                <p class="font-mono text-xs uppercase tracking-wider text-muted">Rychlá zpráva</p>
-                <div class="mt-2 flex items-center justify-between gap-3">
-                  <!-- DOPLNIT: Nahraďte 420000000000 svým telefonním číslem pro WhatsApp (bez mezer a znaku +) -->
-                  <a
-                    href="https://wa.me/420000000000"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="font-serif text-xl text-ink hover:text-terracotta transition-colors"
-                  >
-                    Napsat na WhatsApp →
-                  </a>
+                <!-- Přímé kontakty -->
+                <div class="flex-1 min-w-0 space-y-3">
+                  <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">E-mail</p>
+                    <div class="mt-1 flex flex-wrap items-center gap-2.5">
+                      <a href="mailto:online@jitkap.cz" class="font-serif text-xl text-ink hover:text-terracotta transition-colors break-all">
+                        online@jitkap.cz
+                      </a>
+                      <button
+                        id="copy-email-btn"
+                        type="button"
+                        class="px-2.5 py-1 text-xs font-medium text-muted hover:text-ink bg-paper border border-borderWarm rounded-md transition-colors"
+                      >
+                        <span id="copy-email-label">Zkopírovat</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">WhatsApp</p>
+                    <!-- DOPLNIT: telefonní číslo (ve formátu 420XXXXXXXXX) -->
+                    <a
+                      href="https://wa.me/420000000000"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="mt-0.5 inline-block text-sm font-medium text-terracotta hover:text-terracottaDark transition-colors"
+                    >
+                      Napsat zprávu na WhatsApp →
+                    </a>
+                  </div>
+
+                  <p class="text-xs text-muted pt-1 border-t border-borderWarm/80">
+                    Odpovídám zpravidla do 2 pracovních dnů.
+                  </p>
                 </div>
-                <p class="mt-2 text-xs text-muted">
-                  Odpovídám obvykle do 2 pracovních dnů (Po–Pá).
-                </p>
               </div>
             </div>
           </div>
 
-          <!-- Pravý sloupec: Poptávkový formulář (připravený pro Web3Forms) -->
-          <div class="lg:col-span-7 bg-card border border-borderWarm rounded-2xl p-6 sm:p-8 shadow-sm">
+          <!-- Pravý sloupec: Poptávkový formulář (Web3Forms) -->
+          <div class="lg:col-span-7 bg-white border border-borderWarm rounded-2xl p-6 sm:p-8 shadow-sm">
             <form id="contact-form" action="https://api.web3forms.com/submit" method="POST" novalidate class="space-y-5">
-              <!-- DOPLNIT: Zde vložte svůj bezplatný Access Key z https://web3forms.com/ -->
+              <!-- DOPLNIT: Web3Forms Access Key -->
               <input type="hidden" name="access_key" id="web3forms-key" value="DOPLNIT_WEB3FORMS_KLIC" />
               <input type="hidden" name="subject" value="Nová poptávka z webu jitkap.cz" />
               <input type="hidden" name="from_name" value="Web jitkap.cz" />
-              <!-- Honeypot ochrana proti spamu (skryté pole pro boty) -->
               <input type="checkbox" name="botcheck" class="hidden" style="display:none;" tabindex="-1" autocomplete="off" />
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -814,7 +885,7 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <label for="format" class="block text-sm font-medium text-ink mb-1.5">O jaký formát jde</label>
+                  <label for="format" class="block text-sm font-medium text-ink mb-1.5">Formát</label>
                   <select
                     id="format"
                     name="format"
@@ -824,11 +895,11 @@
                     <option value="Video podcast / YouTube rozhovor">Video podcast / YouTube rozhovor</option>
                     <option value="Multicam & delší formát">Multicam &amp; delší formát</option>
                     <option value="Autorská / dokumentární postprodukce">Autorská / dokumentární postprodukce</option>
-                    <option value="Jiné">Jiné</option>
+                    <option value="Pravidelná měsíční spolupráce">Pravidelná měsíční spolupráce</option>
                   </select>
                 </div>
                 <div>
-                  <label for="frequency" class="block text-sm font-medium text-ink mb-1.5">Jak často plánujete vydávat</label>
+                  <label for="frequency" class="block text-sm font-medium text-ink mb-1.5">Frekvence vydávání</label>
                   <select
                     id="frequency"
                     name="frequency"
@@ -837,13 +908,13 @@
                     <option value="Jednorázově / pilotní díl">Jednorázově / pilotní díl</option>
                     <option value="2× měsíčně">2× měsíčně</option>
                     <option value="Týdně">Týdně</option>
-                    <option value="Zatím nevím">Zatím nevím</option>
+                    <option value="Zatím zvažuji">Zatím zvažuji</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label for="message" class="block text-sm font-medium text-ink mb-1.5">Odkaz na ukázku a poznámka k projektu *</label>
+                <label for="message" class="block text-sm font-medium text-ink mb-1.5">Zpráva a odkaz na ukázku materiálu *</label>
                 <textarea
                   id="message"
                   name="message"
@@ -854,7 +925,6 @@
                 ></textarea>
               </div>
 
-              <!-- Stavová zpráva formuláře -->
               <div id="form-status" class="hidden rounded-lg p-4 text-sm" role="status" aria-live="polite"></div>
 
               <button
@@ -872,53 +942,52 @@
   </main>
 
   <!-- =========================================================
-       8. PATIČKA
+       7. PATIČKA
   ========================================================== -->
-  <footer class="border-t border-borderWarm bg-card py-10">
+  <footer class="border-t border-borderWarm bg-sand/70 py-10">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 text-sm text-muted">
-      <div>
-        <p class="font-medium text-ink">© 2027 Jitka Pekárková · jitkap.cz</p>
-        <!-- DOPLNIT: Fakturační údaje (IČO a sídlo podnikání) -->
-        <p class="mt-1 text-xs text-muted">
-          IČO: DOPLNIT_ICO · Sídlo: DOPLNIT_MESTO · Nejsem plátce DPH
-        </p>
+      <div class="flex items-center gap-3.5">
+        <div class="flex-shrink-0 w-[36px] h-[36px] flex items-center justify-center">
+          <img
+            src="img/logo-jp.jpg"
+            alt="Logo JP"
+            class="logo-img-sm"
+            onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+          />
+          <svg class="hidden w-[36px] h-[36px]" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="15" cy="15" r="9.5" stroke="#1A1917" stroke-width="1.6" stroke-dasharray="3.2 2.4" />
+            <rect x="12" y="12" width="76" height="74" fill="#F3EFE9" stroke="#1A1917" stroke-width="1.8" />
+            <text x="21" y="70" font-family="Newsreader, Georgia, serif" font-size="60" font-weight="500" fill="#1A1917">J</text>
+            <text x="45" y="70" font-family="Newsreader, Georgia, serif" font-size="60" font-weight="500" fill="#1A1917">P</text>
+            <polygon points="58,36 69,43 58,50" fill="none" stroke="#1A1917" stroke-width="1.6" stroke-linejoin="round" />
+            <path d="M12 86 H88 M20 81 V91 M28 80 V92 M40 79 V93 M52 80 V92 M68 80 V92 M80 81 V91" stroke="#1A1917" stroke-width="1.3" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <p class="font-medium text-ink">© 2026 Jitka Pekárková · jitkap.cz</p>
+          <!-- DOPLNIT: IČO -->
+          <p class="mt-0.5 text-xs text-muted">IČO: DOPLNIT_ICO · Nejsem plátce DPH</p>
+        </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-6">
-        <a href="https://nocniknihovna.cz" target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">
-          Noční knihovna
-        </a>
-        <a href="#uvod" class="inline-flex items-center gap-1 text-ink hover:text-terracotta transition-colors">
-          Zpět nahoru ↑
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+        <a href="#o-mne" class="hover:text-ink transition-colors">O mně</a>
+        <a href="#ukazky" class="hover:text-ink transition-colors">Ukázky</a>
+        <a href="#cenik" class="hover:text-ink transition-colors">Ceník</a>
+        <a href="#kontakt" class="hover:text-ink transition-colors">Kontakt</a>
+        <a href="https://nocniknihovna.cz" target="_blank" rel="noopener noreferrer" class="text-ink font-medium hover:text-terracotta transition-colors">
+          Noční knihovna ↗
         </a>
       </div>
     </div>
   </footer>
 
   <!-- =========================================================
-       JAVASCRIPT (Čistý vanilla JS bez externích knihoven)
+       JAVASCRIPT (Menu, FAQ, kopírování e-mailu, aktivní nav, formulář)
   ========================================================== -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      // 1. Generování dekorativních sloupců audio vlny v hero sekci
-      const waveformContainer = document.getElementById('waveform-bars');
-      if (waveformContainer) {
-        const heights = [
-          18, 32, 48, 28, 62, 74, 44, 24, 56, 82, 68, 38, 22, 46, 70, 88,
-          64, 34, 26, 52, 78, 92, 60, 40, 28, 54, 72, 46, 22, 36, 66, 84,
-          58, 30, 48, 76, 62, 38, 24, 50, 74, 86, 52, 32, 20, 42, 64, 40
-        ];
-        heights.forEach((h, idx) => {
-          const bar = document.createElement('span');
-          bar.className = 'flex-1 rounded-full transition-colors';
-          bar.style.height = h + '%';
-          // Jemné barevné zvýraznění prostřední aktivní části
-          bar.style.backgroundColor = idx >= 12 && idx <= 32 ? '#D6CEC2' : '#EAE4DA';
-          waveformContainer.appendChild(bar);
-        });
-      }
-
-      // 2. Mobilní menu (hamburger)
+      // 1. Mobilní hamburger menu
       const menuBtn = document.getElementById('mobile-menu-btn');
       const mobileMenu = document.getElementById('mobile-menu');
       const iconHamburger = document.getElementById('icon-hamburger');
@@ -935,17 +1004,54 @@
 
       if (menuBtn) {
         menuBtn.addEventListener('click', () => toggleMenu());
-        mobileLinks.forEach(link => link.addEventListener('click', () => toggleMenu(true)));
+        mobileLinks.forEach((link) => link.addEventListener('click', () => toggleMenu(true)));
       }
 
-      // 3. FAQ Akordeon
+      // 2. Aktivní zvýraznění navigace při scrollování
+      const sections = document.querySelectorAll('main section[id]');
+      const navLinks = document.querySelectorAll('.nav-link');
+
+      const updateActiveNav = () => {
+        const scrollPos = window.scrollY + 140;
+        let currentId = '';
+        sections.forEach((section) => {
+          if (scrollPos >= section.offsetTop) {
+            currentId = section.getAttribute('id');
+          }
+        });
+        navLinks.forEach((link) => {
+          link.classList.toggle('active', link.getAttribute('href') === `#${currentId}`);
+        });
+      };
+      window.addEventListener('scroll', updateActiveNav, { passive: true });
+      updateActiveNav();
+
+      // 3. Jemné zobrazení sekcí při scrollu (respektuje prefers-reduced-motion)
+      const revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const observer = new IntersectionObserver(
+          (entries, obs) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                obs.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.08 }
+        );
+        revealEls.forEach((el) => observer.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // 4. FAQ Akordeon
       const faqItems = document.querySelectorAll('.faq-item');
       faqItems.forEach((item) => {
         const trigger = item.querySelector('.faq-trigger');
         if (!trigger) return;
         trigger.addEventListener('click', () => {
           const isOpen = item.getAttribute('data-open') === 'true';
-          // Zavře ostatní položky pro čistý vzhled
           faqItems.forEach((other) => {
             other.setAttribute('data-open', 'false');
             const otherBtn = other.querySelector('.faq-trigger');
@@ -958,14 +1064,13 @@
         });
       });
 
-      // 4. Kopírování e-mailu do schránky (bezpečné i v iFrame)
+      // 5. Kopírování e-mailu do schránky
       const copyBtn = document.getElementById('copy-email-btn');
       const copyLabel = document.getElementById('copy-email-label');
       if (copyBtn && copyLabel) {
         copyBtn.addEventListener('click', () => {
-          const email = 'online@jitkap.cz';
           const tempInput = document.createElement('textarea');
-          tempInput.value = email;
+          tempInput.value = 'online@jitkap.cz';
           tempInput.style.position = 'fixed';
           tempInput.style.opacity = '0';
           document.body.appendChild(tempInput);
@@ -984,15 +1089,14 @@
         });
       }
 
-      // 5. Kontaktní formulář: validace, odeslání přes Web3Forms + chytrý fallback
+      // 6. Kontaktní formulář (Web3Forms + mailto fallback)
       const form = document.getElementById('contact-form');
       const statusBox = document.getElementById('form-status');
       const submitBtn = document.getElementById('submit-btn');
 
       const showStatus = (html, type = 'info') => {
         statusBox.innerHTML = html;
-        statusBox.classList.remove('hidden', 'bg-red-50', 'text-red-800', 'border-red-200', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-200', 'bg-amber-50', 'text-amber-900', 'border-amber-200', 'border');
-        statusBox.classList.add('border');
+        statusBox.className = 'rounded-lg p-4 text-sm border';
         if (type === 'error') {
           statusBox.classList.add('bg-red-50', 'text-red-800', 'border-red-200');
         } else if (type === 'success') {
@@ -1013,7 +1117,6 @@
           const message = form.message.value.trim();
           const accessKey = document.getElementById('web3forms-key').value.trim();
 
-          // Základní klientská validace
           if (!name || !email || !message) {
             showStatus('Vyplňte prosím jméno, e-mail a krátkou poznámku k projektu.', 'error');
             return;
@@ -1023,7 +1126,6 @@
             return;
           }
 
-          // Pokud ještě není doplněný Web3Forms klíč, nabídne rovnou předvyplněný e-mail
           if (!accessKey || accessKey === 'DOPLNIT_WEB3FORMS_KLIC') {
             const subject = encodeURIComponent(`Poptávka postprodukce — ${name}`);
             const body = encodeURIComponent(
@@ -1036,14 +1138,13 @@
             );
             const mailtoUrl = `mailto:online@jitkap.cz?subject=${subject}&body=${body}`;
             showStatus(
-              `Formulář je v ukázkovém režimu (čeká na doplnění Web3Forms klíče). Poptávku ale můžete rovnou odeslat e-mailem: ` +
+              `Formulář zatím čeká na doplnění Web3Forms klíče. Poptávku můžete rovnou odeslat e-mailem: ` +
               `<a href="${mailtoUrl}" class="underline font-medium">Otevřít předvyplněný e-mail →</a>`,
               'info'
             );
             return;
           }
 
-          // Ostré odeslání přes Web3Forms API
           submitBtn.disabled = true;
           submitBtn.textContent = 'Odesílám...';
 
